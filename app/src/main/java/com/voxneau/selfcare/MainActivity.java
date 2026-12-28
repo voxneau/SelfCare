@@ -179,6 +179,8 @@ public class MainActivity extends AppCompatActivity {
         header.setGravity(Gravity.CENTER_VERTICAL);
         ImageView badge = new ImageView(this);
         badge.setImageResource(R.drawable.ic_heart);
+        badge.setColorFilter(themeColor(
+                com.google.android.material.R.attr.colorOnPrimary, Color.WHITE));
         badge.setPadding(dp(11), dp(11), dp(11), dp(11));
         badge.setBackground(circleBackground(primaryColor()));
         header.addView(badge, new LinearLayout.LayoutParams(dp(48), dp(48)));
@@ -236,11 +238,15 @@ public class MainActivity extends AppCompatActivity {
 
     private int primaryColor() {
         return MaterialColors.getColor(this,
-                com.google.android.material.R.attr.colorPrimary, Color.rgb(27, 122, 77));
+                com.google.android.material.R.attr.colorPrimary, Color.rgb(103, 80, 164));
     }
 
     private int themeColor(int attr, int fallback) {
         return MaterialColors.getColor(this, attr, fallback);
+    }
+
+    private int withAlpha(int color, int alpha) {
+        return Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color));
     }
 
     private MaterialButton textButton() {
@@ -268,9 +274,15 @@ public class MainActivity extends AppCompatActivity {
         MaterialCardView hero = new MaterialCardView(this);
         hero.setRadius(dp(28));
         hero.setCardElevation(dp(2));
+        int heroText = themeColor(
+                com.google.android.material.R.attr.colorOnPrimary, Color.WHITE);
         GradientDrawable gradient = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.rgb(27, 122, 77), Color.rgb(16, 74, 46)});
+                new int[]{
+                        themeColor(com.google.android.material.R.attr.colorPrimary,
+                                Color.rgb(103, 80, 164)),
+                        themeColor(com.google.android.material.R.attr.colorTertiary,
+                                Color.rgb(125, 82, 96))});
         gradient.setCornerRadius(dp(28));
         hero.setBackground(gradient);
         LinearLayout heroRow = new LinearLayout(this);
@@ -281,18 +293,18 @@ public class MainActivity extends AppCompatActivity {
         LinearLayout heroTexts = new LinearLayout(this);
         heroTexts.setOrientation(LinearLayout.VERTICAL);
         TextView heroLabel = text("NET CALORIES TODAY", 12, true);
-        heroLabel.setTextColor(Color.argb(200, 255, 255, 255));
+        heroLabel.setTextColor(withAlpha(heroText, 200));
         heroLabel.setLetterSpacing(0.12f);
         heroTexts.addView(heroLabel);
         TextView heroValue = text(net + " kcal", 36, true);
-        heroValue.setTextColor(Color.WHITE);
+        heroValue.setTextColor(heroText);
         heroTexts.addView(heroValue);
         TextView heroDetail = text(eaten + " eaten  ·  " + burned + " burned", 14, false);
-        heroDetail.setTextColor(Color.argb(220, 255, 255, 255));
+        heroDetail.setTextColor(withAlpha(heroText, 220));
         heroTexts.addView(heroDetail);
         MaterialButton goalBtn = textButton();
         goalBtn.setText("Goal " + calorieGoal + " kcal · Change");
-        goalBtn.setTextColor(Color.WHITE);
+        goalBtn.setTextColor(heroText);
         goalBtn.setOnClickListener(v -> showGoalDialog());
         heroTexts.addView(goalBtn);
         heroRow.addView(heroTexts, weighted());
@@ -301,13 +313,13 @@ public class MainActivity extends AppCompatActivity {
         CircularProgressIndicator ring = new CircularProgressIndicator(this);
         ring.setIndicatorSize(dp(96));
         ring.setTrackThickness(dp(9));
-        ring.setIndicatorColor(Color.WHITE);
-        ring.setTrackColor(Color.argb(70, 255, 255, 255));
+        ring.setIndicatorColor(heroText);
+        ring.setTrackColor(withAlpha(heroText, 70));
         ring.setMax(100);
         ring.setProgressCompat((int) Math.min(100.0, Math.floor(percent)), true);
         ringWrap.addView(ring, new FrameLayout.LayoutParams(dp(96), dp(96)));
         TextView ringText = text(Math.round(percent) + "%", 18, true);
-        ringText.setTextColor(Color.WHITE);
+        ringText.setTextColor(heroText);
         ringText.setGravity(Gravity.CENTER);
         ringWrap.addView(ringText, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
