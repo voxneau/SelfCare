@@ -1,10 +1,24 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <!-- Simple heart -->
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Cream disc -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,82 C30,64 22,50 22,38 C22,27 30,20 40,20 C47,20 52,24 54,29 C56,24 61,20 68,20 C78,20 86,27 86,38 C86,50 78,64 54,82 Z" />
+        android:fillColor="#FFF6E8"
+        android:pathData="M54,18 a36,36 0 1,0 0.01,0 Z" />
+    <!-- Leaf -->
+    <path
+        android:fillColor="#7FB069"
+        android:pathData="M62,30 C62,22 68,17 76,17 C76,25 71,31 62,30 Z" />
+    <!-- Heart -->
+    <path
+        android:fillColor="#1B7A4D"
+        android:pathData="M54,76 C38,63.5 31.5,55 31.5,46.5 C31.5,39.5 36.8,35 42.8,35 C47.2,35 51.4,37.6 54,41.5 C56.6,37.6 60.8,35 65.2,35 C71.2,35 76.5,39.5 76.5,46.5 C76.5,55 70,63.5 54,76 Z" />
+    <!-- Pulse line across the heart -->
+    <path
+        android:strokeColor="#E07A3F"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M38,55 L47,55 L51,46 L57,64 L61,55 L70,55" />
 </vector>

@@ -1,11 +1,17 @@
 <resources>
     <style name="Theme.SelfCare" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">#2E7D5B</item>
+        <item name="colorPrimary">#1B7A4D</item>
         <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="colorPrimaryContainer">#CDEBD9</item>
+        <item name="colorPrimaryContainer">#BFE8CF</item>
         <item name="colorOnPrimaryContainer">#0B3D28</item>
         <item name="colorSecondary">#E07A3F</item>
         <item name="colorOnSecondary">#2B1608</item>
+        <item name="colorSecondaryContainer">#FFE0CC</item>
+        <item name="colorOnSecondaryContainer">#4A2410</item>
+        <item name="colorTertiary">#3E7CB1</item>
+        <item name="colorOnTertiary">#FFFFFF</item>
+        <item name="colorTertiaryContainer">#D3E6F5</item>
+        <item name="colorOnTertiaryContainer">#123650</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>

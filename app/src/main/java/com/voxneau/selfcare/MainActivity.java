@@ -3,13 +3,16 @@ package com.voxneau.selfcare;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -19,11 +22,12 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.color.MaterialColors;
-import com.google.android.material.progressindicator.LinearProgressIndicator;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
+import com.google.android.material.navigation.NavigationBarView;
+import com.google.android.material.progressindicator.CircularProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -116,7 +120,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView subtitle;
     private LinearLayout summaryBox;
     private LinearLayout contentBox;
-    private MaterialButton addButton;
+    private ExtendedFloatingActionButton addButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -155,73 +159,88 @@ public class MainActivity extends AppCompatActivity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setFitsSystemWindows(true);
-        root.setPadding(dp(20), dp(16), dp(20), dp(16));
 
-        // Everything except the Add button scrolls, so small screens,
-        // landscape and large fonts keep every control reachable.
+        FrameLayout stage = new FrameLayout(this);
+        root.addView(stage, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(20), dp(20), dp(20), dp(110));
         scroll.addView(page);
-        root.addView(scroll, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        stage.addView(scroll, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        page.addView(text("SelfCare", 30, true));
-
+        // Header: badge + title + date
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView badge = new ImageView(this);
+        badge.setImageResource(R.drawable.ic_heart);
+        badge.setPadding(dp(11), dp(11), dp(11), dp(11));
+        badge.setBackground(circleBackground(primaryColor()));
+        header.addView(badge, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        LinearLayout headerTexts = new LinearLayout(this);
+        headerTexts.setOrientation(LinearLayout.VERTICAL);
+        headerTexts.setPadding(dp(14), 0, 0, 0);
+        headerTexts.addView(text("SelfCare", 28, true));
         subtitle = text("", 14, false);
         subtitle.setTextColor(mutedColor());
-        LinearLayout.LayoutParams subLp = wrap();
-        subLp.bottomMargin = dp(16);
-        page.addView(subtitle, subLp);
+        headerTexts.addView(subtitle);
+        header.addView(headerTexts, weighted());
+        LinearLayout.LayoutParams headerLp = matchWrap();
+        headerLp.bottomMargin = dp(20);
+        page.addView(header, headerLp);
 
-        MaterialCardView summaryCard = card();
+        // Hero summary card (filled in render)
         summaryBox = new LinearLayout(this);
         summaryBox.setOrientation(LinearLayout.VERTICAL);
-        summaryBox.setPadding(dp(16), dp(16), dp(16), dp(8));
-        summaryCard.addView(summaryBox);
-        LinearLayout.LayoutParams cardLp = matchWrap();
-        cardLp.bottomMargin = dp(16);
-        page.addView(summaryCard, cardLp);
-
-        MaterialButtonToggleGroup toggle = new MaterialButtonToggleGroup(this);
-        toggle.setSingleSelection(true);
-        toggle.setSelectionRequired(true);
-        int dietId = View.generateViewId();
-        int workoutId = View.generateViewId();
-        toggle.addView(toggleButton("Diet", dietId), weighted());
-        toggle.addView(toggleButton("Workouts", workoutId), weighted());
-        toggle.check(showingDiet ? dietId : workoutId);
-        toggle.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (isChecked) {
-                showingDiet = checkedId == dietId;
-                render();
-            }
-        });
-        LinearLayout.LayoutParams toggleLp = matchWrap();
-        toggleLp.bottomMargin = dp(12);
-        page.addView(toggle, toggleLp);
+        LinearLayout.LayoutParams summaryLp = matchWrap();
+        summaryLp.bottomMargin = dp(16);
+        page.addView(summaryBox, summaryLp);
 
         contentBox = new LinearLayout(this);
         contentBox.setOrientation(LinearLayout.VERTICAL);
         page.addView(contentBox);
 
-        addButton = new MaterialButton(this);
+        addButton = new ExtendedFloatingActionButton(this);
+        addButton.setIconResource(R.drawable.ic_add);
         addButton.setOnClickListener(v -> showAddDialog());
-        LinearLayout.LayoutParams addLp = matchWrap();
-        addLp.topMargin = dp(12);
-        root.addView(addButton, addLp);
+        FrameLayout.LayoutParams fabLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        fabLp.gravity = Gravity.BOTTOM | Gravity.END;
+        fabLp.setMargins(dp(20), dp(20), dp(20), dp(20));
+        stage.addView(addButton, fabLp);
+
+        NavigationBarView nav = new NavigationBarView(this);
+        nav.inflateMenu(R.menu.bottom_nav);
+        nav.setSelectedItemId(showingDiet ? R.id.nav_diet : R.id.nav_workouts);
+        nav.setOnItemSelectedListener(item -> {
+            showingDiet = item.getItemId() == R.id.nav_diet;
+            render();
+            return true;
+        });
+        root.addView(nav, matchWrap());
 
         return root;
     }
 
-    private MaterialButton toggleButton(String label, int id) {
-        MaterialButton b = new MaterialButton(this, null,
-                com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        b.setId(id);
-        b.setText(label);
-        b.setCheckable(true);
-        return b;
+    private GradientDrawable circleBackground(int color) {
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.OVAL);
+        d.setColor(color);
+        return d;
+    }
+
+    private int primaryColor() {
+        return MaterialColors.getColor(this,
+                com.google.android.material.R.attr.colorPrimary, Color.rgb(27, 122, 77));
+    }
+
+    private int themeColor(int attr, int fallback) {
+        return MaterialColors.getColor(this, attr, fallback);
     }
 
     private MaterialButton textButton() {
@@ -235,64 +254,120 @@ public class MainActivity extends AppCompatActivity {
         LocalDate today = LocalDate.now();
         String todayKey = today.toString(); // ISO yyyy-MM-dd
         subtitle.setText(today.format(
-                DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault()))
-                + "  ·  diet & workouts, kept on your phone");
+                DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault())));
 
         long eaten = 0, protein = 0, minutes = 0, burned = 0;
         for (Entry e : meals) if (e.date.equals(todayKey)) { eaten += e.primary; protein += e.secondary; }
         for (Entry e : workouts) if (e.date.equals(todayKey)) { minutes += e.primary; burned += e.secondary; }
+        long net = eaten - burned;
+        double percent = 100.0 * eaten / calorieGoal;
 
         summaryBox.removeAllViews();
-        summaryBox.addView(statRow(
-                statBox(eaten + " kcal", "Eaten"),
-                statBox(protein + " g", "Protein")));
-        summaryBox.addView(statRow(
-                statBox(minutes + " min", "Workout"),
-                statBox((eaten - burned) + " kcal", "Net (eaten − burned)")));
 
-        double percent = 100.0 * eaten / calorieGoal;
-        LinearProgressIndicator progress = new LinearProgressIndicator(this);
-        progress.setMax(100);
-        progress.setProgressCompat((int) Math.min(100.0, Math.floor(percent)), true);
-        LinearLayout.LayoutParams progLp = matchWrap();
-        progLp.topMargin = dp(12);
-        summaryBox.addView(progress, progLp);
+        // Hero card: gradient, net calories, progress ring
+        MaterialCardView hero = new MaterialCardView(this);
+        hero.setRadius(dp(28));
+        hero.setCardElevation(dp(2));
+        GradientDrawable gradient = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.rgb(27, 122, 77), Color.rgb(16, 74, 46)});
+        gradient.setCornerRadius(dp(28));
+        hero.setBackground(gradient);
+        LinearLayout heroRow = new LinearLayout(this);
+        heroRow.setOrientation(LinearLayout.HORIZONTAL);
+        heroRow.setGravity(Gravity.CENTER_VERTICAL);
+        heroRow.setPadding(dp(22), dp(20), dp(22), dp(20));
 
+        LinearLayout heroTexts = new LinearLayout(this);
+        heroTexts.setOrientation(LinearLayout.VERTICAL);
+        TextView heroLabel = text("NET CALORIES TODAY", 12, true);
+        heroLabel.setTextColor(Color.argb(200, 255, 255, 255));
+        heroLabel.setLetterSpacing(0.12f);
+        heroTexts.addView(heroLabel);
+        TextView heroValue = text(net + " kcal", 36, true);
+        heroValue.setTextColor(Color.WHITE);
+        heroTexts.addView(heroValue);
+        TextView heroDetail = text(eaten + " eaten  ·  " + burned + " burned", 14, false);
+        heroDetail.setTextColor(Color.argb(220, 255, 255, 255));
+        heroTexts.addView(heroDetail);
         MaterialButton goalBtn = textButton();
-        goalBtn.setText("Daily goal: " + calorieGoal + " kcal  ·  "
-                + Math.round(percent) + "%  ·  Change");
+        goalBtn.setText("Goal " + calorieGoal + " kcal · Change");
+        goalBtn.setTextColor(Color.WHITE);
         goalBtn.setOnClickListener(v -> showGoalDialog());
-        summaryBox.addView(goalBtn);
+        heroTexts.addView(goalBtn);
+        heroRow.addView(heroTexts, weighted());
+
+        FrameLayout ringWrap = new FrameLayout(this);
+        CircularProgressIndicator ring = new CircularProgressIndicator(this);
+        ring.setIndicatorSize(dp(96));
+        ring.setTrackThickness(dp(9));
+        ring.setIndicatorColor(Color.WHITE);
+        ring.setTrackColor(Color.argb(70, 255, 255, 255));
+        ring.setMax(100);
+        ring.setProgressCompat((int) Math.min(100.0, Math.floor(percent)), true);
+        ringWrap.addView(ring, new FrameLayout.LayoutParams(dp(96), dp(96)));
+        TextView ringText = text(Math.round(percent) + "%", 18, true);
+        ringText.setTextColor(Color.WHITE);
+        ringText.setGravity(Gravity.CENTER);
+        ringWrap.addView(ringText, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        heroRow.addView(ringWrap);
+        hero.addView(heroRow);
+        LinearLayout.LayoutParams heroLp = matchWrap();
+        heroLp.bottomMargin = dp(14);
+        summaryBox.addView(hero, heroLp);
+
+        // Stat mini-cards
+        LinearLayout stats = new LinearLayout(this);
+        stats.setOrientation(LinearLayout.HORIZONTAL);
+        stats.addView(statCard("P", protein + " g", "Protein",
+                themeColor(com.google.android.material.R.attr.colorPrimaryContainer, Color.LTGRAY),
+                themeColor(com.google.android.material.R.attr.colorOnPrimaryContainer, Color.BLACK)), weighted());
+        stats.addView(statCard("W", minutes + " min", "Workout",
+                themeColor(com.google.android.material.R.attr.colorSecondaryContainer, Color.LTGRAY),
+                themeColor(com.google.android.material.R.attr.colorOnSecondaryContainer, Color.BLACK)), weightedWithMargins());
+        stats.addView(statCard("G", calorieGoal + "", "Goal kcal",
+                themeColor(com.google.android.material.R.attr.colorTertiaryContainer, Color.LTGRAY),
+                themeColor(com.google.android.material.R.attr.colorOnTertiaryContainer, Color.BLACK)), weighted());
+        summaryBox.addView(stats);
 
         addButton.setText(showingDiet ? "Add meal" : "Add workout");
         renderList(todayKey);
     }
 
-    private LinearLayout statRow(View left, View right) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.addView(left, weighted());
-        row.addView(right, weighted());
-        return row;
+    private LinearLayout.LayoutParams weightedWithMargins() {
+        LinearLayout.LayoutParams lp = weighted();
+        lp.setMargins(dp(10), 0, dp(10), 0);
+        return lp;
     }
 
-    private View statBox(String value, String label) {
+    private View statCard(String initial, String value, String label, int bg, int fg) {
+        MaterialCardView card = card();
+        card.setRadius(dp(20));
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setGravity(Gravity.CENTER_HORIZONTAL);
-        box.setPadding(0, dp(6), 0, dp(6));
+        box.setPadding(dp(14), dp(14), dp(14), dp(14));
         box.setContentDescription(label + ": " + value);
-        box.addView(text(value, 20, true));
+        TextView badge = text(initial, 14, true);
+        badge.setGravity(Gravity.CENTER);
+        badge.setTextColor(fg);
+        badge.setBackground(circleBackground(bg));
+        box.addView(badge, new LinearLayout.LayoutParams(dp(32), dp(32)));
+        TextView v = text(value, 19, true);
+        LinearLayout.LayoutParams vLp = wrap();
+        vLp.topMargin = dp(10);
+        box.addView(v, vLp);
         TextView l = text(label, 12, false);
         l.setTextColor(mutedColor());
         box.addView(l);
-        return box;
+        card.addView(box);
+        return card;
     }
 
     private void renderList(String todayKey) {
         contentBox.removeAllViews();
 
-        TextView quick = text("Quick add (estimates)", 14, true);
+        TextView quick = text("Quick add", 17, true);
         LinearLayout.LayoutParams quickLp = wrap();
         quickLp.bottomMargin = dp(8);
         contentBox.addView(quick, quickLp);
@@ -357,26 +432,55 @@ public class MainActivity extends AppCompatActivity {
 
     private View entryRow(Entry e, int index, String todayKey) {
         MaterialCardView card = card();
+        card.setRadius(dp(20));
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(16), dp(12), dp(8), dp(12));
+        row.setPadding(dp(14), dp(12), dp(8), dp(12));
+
+        // Coloured initial avatar
+        TextView avatar = text(e.name.isEmpty() ? "?" : e.name.substring(0, 1).toUpperCase(Locale.getDefault()), 17, true);
+        avatar.setGravity(Gravity.CENTER);
+        int bg = themeColor(showingDiet
+                        ? com.google.android.material.R.attr.colorPrimaryContainer
+                        : com.google.android.material.R.attr.colorSecondaryContainer,
+                Color.LTGRAY);
+        int fg = themeColor(showingDiet
+                        ? com.google.android.material.R.attr.colorOnPrimaryContainer
+                        : com.google.android.material.R.attr.colorOnSecondaryContainer,
+                Color.BLACK);
+        avatar.setTextColor(fg);
+        avatar.setBackground(circleBackground(bg));
+        LinearLayout.LayoutParams avatarLp = new LinearLayout.LayoutParams(dp(46), dp(46));
+        avatarLp.setMarginEnd(dp(12));
+        row.addView(avatar, avatarLp);
 
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.addView(text(e.name, 16, true));
         String detail = showingDiet
-                ? e.primary + " kcal · " + e.secondary + " g protein"
-                : e.primary + " min · ~" + e.secondary + " kcal burned";
+                ? e.secondary + " g protein"
+                : e.primary + " min";
         if (!e.date.equals(todayKey)) detail += "  ·  " + e.date;
         TextView detailView = text(detail, 13, false);
         detailView.setTextColor(mutedColor());
         texts.addView(detailView);
         row.addView(texts, weighted());
 
+        // Value badge
+        TextView badge = text(showingDiet ? e.primary + " kcal" : "~" + e.secondary + " kcal", 13, true);
+        badge.setTextColor(fg);
+        GradientDrawable pill = new GradientDrawable();
+        pill.setShape(GradientDrawable.RECTANGLE);
+        pill.setCornerRadius(dp(999));
+        pill.setColor(bg);
+        badge.setBackground(pill);
+        badge.setPadding(dp(10), dp(5), dp(10), dp(5));
+        row.addView(badge);
+
         MaterialButton delete = textButton();
-        delete.setText("Delete");
-        delete.setContentDescription("Delete " + e.name + ", " + detail);
+        delete.setText("✕");
+        delete.setContentDescription("Delete " + e.name);
         delete.setOnClickListener(v -> {
             List<Entry> list = showingDiet ? meals : workouts;
             list.remove(index);
