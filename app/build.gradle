@@ -14,14 +14,35 @@ android {
         versionName '1.0'
     }
 
+    // Release signing is opt-in via environment variables so a stable,
+    // backed-up keystore can be supplied by a protected CI job later.
+    // Without them the release APK is unsigned; never fall back to a
+    // per-runner debug key, which would break in-place updates.
+    def keystorePath = System.getenv('KEYSTORE_PATH')
+    if (keystorePath) {
+        signingConfigs {
+            release {
+                storeFile file(keystorePath)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            // Separate application ID so debug installs never collide
+            // with (or overwrite the data of) a release install.
+            applicationIdSuffix '.debug'
+            versionNameSuffix '-debug'
+        }
         release {
-            // Optimized and shrunk for a small APK. Signed with the debug key
-            // so the GitHub Actions artifact can be installed directly for
-            // personal use; swap in a real release keystore before publishing.
             minifyEnabled true
             shrinkResources true
-            signingConfig signingConfigs.debug
+            if (keystorePath) {
+                signingConfig signingConfigs.release
+            }
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
