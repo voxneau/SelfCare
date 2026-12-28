@@ -1,0 +1,40 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.voxneau.selfcare'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.voxneau.selfcare'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildTypes {
+        release {
+            // Optimized and shrunk for a small APK. Signed with the debug key
+            // so the GitHub Actions artifact can be installed directly for
+            // personal use; swap in a real release keystore before publishing.
+            minifyEnabled true
+            shrinkResources true
+            signingConfig signingConfigs.debug
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // Native Android UI only: Material Components + AppCompat. No Node,
+    // no React Native/Flutter, no Compose runtime.
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+}

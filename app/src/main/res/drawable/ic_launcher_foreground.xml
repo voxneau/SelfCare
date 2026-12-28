@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Simple heart -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,82 C30,64 22,50 22,38 C22,27 30,20 40,20 C47,20 52,24 54,29 C56,24 61,20 68,20 C78,20 86,27 86,38 C86,50 78,64 54,82 Z" />
+</vector>
