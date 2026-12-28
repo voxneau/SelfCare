@@ -26,7 +26,7 @@ import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
-import com.google.android.material.navigation.NavigationBarView;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.progressindicator.CircularProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
@@ -214,7 +214,7 @@ public class MainActivity extends AppCompatActivity {
         fabLp.setMargins(dp(20), dp(20), dp(20), dp(20));
         stage.addView(addButton, fabLp);
 
-        NavigationBarView nav = new NavigationBarView(this);
+        BottomNavigationView nav = new BottomNavigationView(this);
         nav.inflateMenu(R.menu.bottom_nav);
         nav.setSelectedItemId(showingDiet ? R.id.nav_diet : R.id.nav_workouts);
         nav.setOnItemSelectedListener(item -> {
